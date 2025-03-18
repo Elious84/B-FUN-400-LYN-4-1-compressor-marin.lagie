@@ -7,15 +7,15 @@
 
 import System.Environment (getArgs)
 import Text.Read (readMaybe)
-import Lib (RGB)
+import Lib (Color)
 
 parseArgs :: String -> Maybe (Int, Int, Int)
 parseArgs s = case words (map (\c -> if c == ',' || c == '(' || c == ')' then ' ' else c) s) of
     [a, b, c] -> (,,) <$> readMaybe a <*> readMaybe b <*> readMaybe c
     _ -> Nothing
 
-kmeans :: RGB -> RGB -> Double
-kmeans (x, y, z) (x1, y1, z1) = sqrt (fromIntegral ((x - x1)^2 + (y - y1)^2 + (z - z1)^2))
+kmeans :: Color -> Color -> Double
+kmeans (x, y, z) (x1, y1, z1) = sqrt (fromIntegral ((x - x1 :: Int)^2 + (y - y1 :: Int)^2 + (z - z1 :: Int)^2))
 
 main :: IO ()
 main = do

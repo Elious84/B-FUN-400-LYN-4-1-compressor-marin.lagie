@@ -5,7 +5,8 @@
 -- Lib.hs
 --}
 
-module Lib (RGB,
+module Lib (
+    Color,
     ArgStruct(..),
     Pixel) where
 
@@ -21,8 +22,12 @@ data ArgStruct = ArgStruct {
     file :: F
 }
 
-data Pixel = Pixel {
-    c :: Color,
+data Pos = Pos {
     x :: Int,
     y :: Int
+}
+
+data Pixel = Pixel {
+    pColor :: Color,
+    pPos :: Pos
 }
