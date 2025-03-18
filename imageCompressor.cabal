@@ -25,6 +25,7 @@ source-repository head
 
 library
   exposed-modules:
+      Error
       Lib
   other-modules:
       Paths_imageCompressor

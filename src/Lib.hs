@@ -5,9 +5,12 @@
 -- Lib.hs
 --}
 
-module Lib (RGB, ArgStruct(..)) where
+module Lib (RGB,
+    ArgStruct(..),
+    Pixel) where
 
-type RGB = (Int, Int, Int)
+type Color = (Int, Int, Int)
+type Pos = (Int, Int)
 type N = Int
 type L = Float
 type F = [String]
@@ -16,4 +19,10 @@ data ArgStruct = ArgStruct {
     nb :: N,
     limit :: L,
     file :: F
+}
+
+data Pixel = Pixel {
+    c :: Color,
+    x :: Int,
+    y :: Int
 }
