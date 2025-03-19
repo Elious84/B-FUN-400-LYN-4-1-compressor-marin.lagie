@@ -17,6 +17,11 @@ generateColor seed =
         (b1, seed3) = randomR (0 :: Int, 255 :: Int) seed2
     in (Color r1 g1 b1, seed3)
 
+
+-- | Create a cluster of colors
+-- | Int is the number of clusters to create
+-- | StdGen is the seed for the random generator
+-- | Return a list of clusters
 createCluster :: Int -> StdGen -> Clusters
 createCluster 0 _ = []
 createCluster nb seed =
