@@ -25,7 +25,10 @@ source-repository head
 
 library
   exposed-modules:
+      Cluster
+      Compressor
       Error
+      ImageParser
       Lib
   other-modules:
       Paths_imageCompressor
@@ -36,6 +39,7 @@ library
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
       base >=4.7 && <5
+    , random >=1.2
   default-language: Haskell2010
 
 executable imageCompressor-exe
@@ -46,10 +50,11 @@ executable imageCompressor-exe
       Paths_imageCompressor
   hs-source-dirs:
       app
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-Number
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts
   build-depends:
       base >=4.7 && <5
     , imageCompressor
+    , random >=1.2
   default-language: Haskell2010
 
 test-suite imageCompressor-test
@@ -61,8 +66,9 @@ test-suite imageCompressor-test
       Paths_imageCompressor
   hs-source-dirs:
       test
-  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-Number
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts
   build-depends:
       base >=4.7 && <5
     , imageCompressor
+    , random >=1.2
   default-language: Haskell2010

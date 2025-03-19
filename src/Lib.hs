@@ -11,7 +11,9 @@ module Lib (
     Cluster(..),
     Color(..),
     Pos(..),
-    Pixel(..)) where
+    Pixel(..),
+    File,
+    Pixels) where
 
 type Position = (Int, Int)
 type Number = Int
