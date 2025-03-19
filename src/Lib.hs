@@ -6,20 +6,24 @@
 --}
 
 module Lib (
-    Color,
+    Clusters,
     ArgStruct(..),
-    Pixel) where
+    Cluster(..),
+    Color(..),
+    Pos(..),
+    Pixel(..)) where
 
-type Color = (Int, Int, Int)
-type Pos = (Int, Int)
-type N = Int
-type L = Float
-type F = [String]
+type Position = (Int, Int)
+type Number = Int
+type Limit = Float
+type File = String
+type Pixels = [Pixel]
+type Clusters = [Cluster]
 
 data ArgStruct = ArgStruct {
-    nb :: N,
-    limit :: L,
-    file :: F
+    nb :: Number,
+    limit :: Limit,
+    file :: File
 }
 
 data Pos = Pos {
@@ -27,7 +31,28 @@ data Pos = Pos {
     y :: Int
 }
 
+data Color = Color {
+    r :: Int,
+    g :: Int,
+    b :: Int
+}
+
+instance Show Color where
+    show (Color r g b) = show (r, g, b)
+
 data Pixel = Pixel {
     pColor :: Color,
-    pPos :: Pos
+    pPos :: Position
 }
+
+instance Show Pixel where
+    show (Pixel color pos) = show pos ++ " " ++ show color ++ "\n"
+
+data Cluster = Cluster {
+    cColor :: Color,
+    cPixels :: Pixels
+}
+
+instance Show Cluster where
+    show (Cluster color pixels) = "--\n" ++ show color ++ "\n-\n" ++ 
+        concatMap (\a -> show a ++ "\n") pixels
