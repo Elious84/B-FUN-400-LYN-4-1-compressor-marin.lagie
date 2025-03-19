@@ -26,7 +26,7 @@ exitError = exitWith (ExitFailure 84)
 handleError :: ExceptionType -> IO()
 handleError (ArgError s) = putStrLn ("Invalid argument: " ++ s) >> exitError
 handleError (SizeError s) = putStrLn ("Invalid size: " ++ s) >> exitError
-handleError (NumError s) = putStrLn ("Invalid number: ") >> exitError
+handleError (NumError s) = putStrLn ("Invalid number: " ++ s) >> exitError
 handleError (ConvError s) = putStrLn ("Invalid convergence: " ++ s) >>
     exitError
 handleError (FileError s) = putStrLn ("Invalid file: " ++ s) >> exitError

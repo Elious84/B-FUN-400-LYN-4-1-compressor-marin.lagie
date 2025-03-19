@@ -6,27 +6,30 @@
 --}
 
 import System.Environment (getArgs)
+import System.Random (newStdGen)
 import Text.Read (readMaybe)
-import Lib (Color)
+import Lib (Color(..))
+import Cluster (createCluster)
 
-parseArgs :: String -> Maybe (Int, Int, Int)
-parseArgs s = case words (map (\c -> if c == ',' || c == '(' || c == ')' 
-    then ' ' else c) s) of
-    [a, b, c] -> (,,) <$> readMaybe a <*> readMaybe b <*> readMaybe c
-    _ -> Nothing
+-- parseArgs :: String -> Maybe (Int, Int, Int)
+-- parseArgs s = case words (map (\c -> if c == ',' || c == '(' || c == ')' 
+--     then ' ' else c) s) of
+--     [a, b, c] -> (,,) <$> readMaybe a <*> readMaybe b <*> readMaybe c
+--     _ -> Nothing
 
 kmeans :: Color -> Color -> Double
-kmeans (x, y, z) (x1, y1, z1) = sqrt (fromIntegral ((x - x1 :: Int)^2 + 
-    (y - y1 :: Int)^2 + (z - z1 :: Int)^2))
+kmeans c1 c2 = sqrt (fromIntegral (
+    ((r c1) - (r c2)) ^ (2 :: Int) + 
+    ((g c1) - (g c2)) ^ (2 :: Int) + 
+    ((b c1) - (b c2)) ^ (2 :: Int)))
 
 main :: IO ()
 main = do
     args <- getArgs
     case args of
-        [arg1, arg2] -> case (parseArgs arg1, parseArgs arg2) of
-            (Just rgb1, Just rgb2) -> putStrLn $ "La distance entre les deux \
-                \points est de " ++ show (kmeans rgb1 rgb2)
-            _ -> putStrLn "Erreur : Veuillez fournir deux tuples de trois \
-                \entiers sous la forme (x,y,z)."
-        _ -> putStrLn "Erreur : Veuillez fournir deux arguments sous la forme\
-            \ (x,y,z)."
+        [arg] -> case readMaybe arg :: Maybe Int of
+            Just n -> do
+                seed <- newStdGen
+                print $ createCluster n seed
+            Nothing -> putStrLn "Erreur : Veuillez fournir un entier valide comme argument."
+        _ -> putStrLn "Erreur : Veuillez fournir exactement un argument (un entier)."
