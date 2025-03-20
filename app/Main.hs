@@ -8,11 +8,17 @@
 import System.Random (newStdGen)
 import Cluster (createCluster)
 import ImageParser (parseImage)
+import System.Environment (getArgs)
+import ArgsParser(parseArgs)
 
 main :: IO ()
 main = do
+    args <- getArgs
     seed <- newStdGen
-    content <- readFile "pixels/subjectExemple.in"
-    case parseImage content (createCluster 2 seed) seed of
+    parsedArgs <- parseArgs args
+    case parsedArgs of
         Left err -> putStrLn $ "Error: " ++ show err
-        Right clusters -> print clusters
+        Right argStruct -> 
+            case parseImage argStruct (createCluster 2 seed) seed of
+                Left err -> putStrLn $ "Error: " ++ show err
+                Right clusters -> print clusters

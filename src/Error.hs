@@ -5,7 +5,10 @@
 -- Error.hs
 --}
 
-module Error (ExceptionType (..), handleError) where
+module Error (ExceptionType (..),
+    handleError,
+    checkNumber,
+    checkFloat) where
 
 import Control.Exception
 import System.Exit (ExitCode (ExitFailure), exitWith)
@@ -19,6 +22,18 @@ data ExceptionType = ArgError String
     deriving Show
 
 instance Exception ExceptionType
+
+checkNumber :: Maybe Int -> Either ExceptionType Int
+checkNumber Nothing = Left (ArgError "must be Int.")
+checkNumber (Just x) = if x < 0
+    then Left (ArgError "must be positive.")
+    else Right x
+
+checkFloat :: Maybe Float -> Either ExceptionType Float
+checkFloat Nothing = Left (ConvError "must be a Float.")
+checkFloat (Just x)
+    | x <= 0    = Left (ConvError "must be strictly positive.")
+    | otherwise = Right x
 
 exitError :: IO()
 exitError = exitWith (ExitFailure 84)

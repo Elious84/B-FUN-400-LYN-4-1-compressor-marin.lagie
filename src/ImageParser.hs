@@ -9,7 +9,7 @@ module ImageParser (parseImage) where
 
 import Text.Read (readMaybe)
 import Error (ExceptionType(FileError))
-import Lib (File, Pixel(..), Color(..), Clusters, Cluster(..))
+import Lib (File, Pixel(..), Color(..), Clusters, Cluster(..), ArgStruct(..), Pixels)
 import Cluster (assignToClusters, createCluster)
 import System.Random (StdGen, split)
 
@@ -34,25 +34,24 @@ parsePosition s = case words (map (\c -> if c == ',' || c == '(' || c == ')'
     [x, y] -> (,) <$> readMaybe x <*> readMaybe y
     _ -> Nothing
 
-parseImage :: File -> Clusters -> StdGen -> Either ExceptionType Clusters
-parseImage "" _ _ = Left (FileError "must have a file")
-parseImage content initialClusters seed =
-    case parsePixels content of
+parseImage :: ArgStruct -> Clusters -> StdGen -> Either ExceptionType Clusters
+parseImage arg initialClusters seed =
+    case parsePixels (file arg) of
         Nothing -> Left (FileError "Invalid file format")
-        Just pixels -> processClusters pixels initialClusters seed
+        Just pixels -> processClusters pixels initialClusters seed arg
 
-parsePixels :: File -> Maybe [Pixel]
+parsePixels :: File -> Maybe Pixels
 parsePixels content = mapM parseLine (lines content)
 
-processClusters :: [Pixel] -> Clusters -> StdGen -> Either ExceptionType Clusters
-processClusters pixels initialClusters seed =
+processClusters :: Pixels -> Clusters -> StdGen -> ArgStruct -> Either ExceptionType Clusters
+processClusters pixels initialClusters seed arg =
     let clusters = assignToClusters initialClusters pixels
     in if all (not . null . cPixels) clusters
         then Right clusters
-        else retryWithNewClusters pixels clusters seed
+        else retryWithNewClusters arg pixels clusters seed
 
-retryWithNewClusters :: [Pixel] -> Clusters -> StdGen -> Either ExceptionType Clusters
-retryWithNewClusters pixels clusters seed =
+retryWithNewClusters :: ArgStruct -> Pixels -> Clusters -> StdGen -> Either ExceptionType Clusters
+retryWithNewClusters arg pixels clusters seed =
     let (newSeed, nextSeed) = split seed
         newClusters = createCluster (length clusters) newSeed
-    in parseImage (unlines (map show pixels)) newClusters nextSeed
+    in parseImage arg newClusters nextSeed
