@@ -8,7 +8,8 @@
 module Error (ExceptionType (..),
     handleError,
     checkNumber,
-    checkFloat) where
+    checkDouble,
+    exitError) where
 
 import Control.Exception
 import System.Exit (ExitCode (ExitFailure), exitWith)
@@ -29,13 +30,13 @@ checkNumber (Just x) = if x < 0
     then Left (ArgError "must be positive.")
     else Right x
 
-checkFloat :: Maybe Float -> Either ExceptionType Float
-checkFloat Nothing = Left (ConvError "must be a Float.")
-checkFloat (Just x)
+checkDouble :: Maybe Double -> Either ExceptionType Double
+checkDouble Nothing = Left (ConvError "must be a Double.")
+checkDouble (Just x)
     | x <= 0    = Left (ConvError "must be strictly positive.")
     | otherwise = Right x
 
-exitError :: IO()
+exitError :: IO a
 exitError = exitWith (ExitFailure 84)
 
 handleError :: ExceptionType -> IO()

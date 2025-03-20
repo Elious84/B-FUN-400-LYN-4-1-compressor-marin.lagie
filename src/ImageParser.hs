@@ -36,9 +36,11 @@ parsePosition s = case words (map (\c -> if c == ',' || c == '(' || c == ')'
 
 parseImage :: ArgStruct -> Clusters -> StdGen -> Either ExceptionType Clusters
 parseImage arg initialClusters seed =
-    case parsePixels (file arg) of
-        Nothing -> Left (FileError "Invalid file format")
-        Just pixels -> processClusters pixels initialClusters seed arg
+    case file arg of
+        Nothing -> Left (FileError "File not provided")
+        Just content -> case parsePixels content of
+            Nothing -> Left (FileError "Invalid file format")
+            Just pixels -> processClusters pixels initialClusters seed arg
 
 parsePixels :: File -> Maybe Pixels
 parsePixels content = mapM parseLine (lines content)
@@ -48,10 +50,10 @@ processClusters pixels initialClusters seed arg =
     let clusters = assignToClusters initialClusters pixels
     in if all (not . null . cPixels) clusters
         then Right clusters
-        else retryWithNewClusters arg pixels clusters seed
+        else retryWithNewClusters arg clusters seed
 
-retryWithNewClusters :: ArgStruct -> Pixels -> Clusters -> StdGen -> Either ExceptionType Clusters
-retryWithNewClusters arg pixels clusters seed =
+retryWithNewClusters :: ArgStruct -> Clusters -> StdGen -> Either ExceptionType Clusters
+retryWithNewClusters arg clusters seed =
     let (newSeed, nextSeed) = split seed
         newClusters = createCluster (length clusters) newSeed
     in parseImage arg newClusters nextSeed
