@@ -6,7 +6,6 @@
 --}
 
 module Cluster (createCluster,
-    createValidatedClusters,
     assignToClusters,
     findClosestCluster,
     addPixelToCluster) where
@@ -20,10 +19,10 @@ import Data.List (minimumBy)
 -- | StdGen is the seed for the random generator
 -- | Clusters is the list of clusters to check
 -- | Int is the number of clusters to create
-validateClusters :: StdGen -> Clusters -> Int -> Clusters
-validateClusters seed clusters size
-    | all (not . null . cPixels) clusters = clusters
-    | otherwise = createValidatedClusters size seed
+-- validateClusters :: StdGen -> Clusters -> Int -> Clusters
+-- validateClusters seed clusters size
+--     | all (not . null . cPixels) clusters = clusters
+--     | otherwise = createCluster size seed
 
 -- | Generate a random color
 -- | StdGen is the seed for the random generator
@@ -44,14 +43,6 @@ createCluster 0 _ = []
 createCluster nb seed =
     let (newColor, newSeed) = generateColor seed
     in Cluster newColor [] : createCluster (nb - 1) newSeed
-
-
--- | Creates clusters that are checked, no cluster is empty
--- | Int is the number of clusters to create
--- | StdGen is the seed for the random generator
--- | Return a list of clusters
-createValidatedClusters :: Int -> StdGen -> Clusters
-createValidatedClusters nb seed = validateClusters seed (createCluster nb seed) nb
 
 -- | Assign pixels to the closest cluster
 -- | Clusters is the list of clusters

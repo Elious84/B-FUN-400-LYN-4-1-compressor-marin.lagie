@@ -9,8 +9,9 @@ module ImageParser (parseImage) where
 
 import Text.Read (readMaybe)
 import Error (ExceptionType(FileError))
-import Lib (File, Pixel(..), Color(..), Clusters)
-import Cluster (assignToClusters)
+import Lib (File, Pixel(..), Color(..), Clusters, Cluster(..))
+import Cluster (assignToClusters, createCluster)
+import System.Random (StdGen, split)
 
 parseLine :: String -> Maybe Pixel
 parseLine line = case words line of
@@ -33,11 +34,25 @@ parsePosition s = case words (map (\c -> if c == ',' || c == '(' || c == ')'
     [x, y] -> (,) <$> readMaybe x <*> readMaybe y
     _ -> Nothing
 
-parseImage :: File -> Clusters -> Either ExceptionType Clusters
-parseImage "" _ = Left (FileError "must have a file")
-parseImage content initialClusters =
-    let linesOfFile = lines content
-        parsedPixels = mapM parseLine linesOfFile
-    in case parsedPixels of
+parseImage :: File -> Clusters -> StdGen -> Either ExceptionType Clusters
+parseImage "" _ _ = Left (FileError "must have a file")
+parseImage content initialClusters seed =
+    case parsePixels content of
         Nothing -> Left (FileError "Invalid file format")
-        Just pixels -> Right (assignToClusters initialClusters pixels)
+        Just pixels -> processClusters pixels initialClusters seed
+
+parsePixels :: File -> Maybe [Pixel]
+parsePixels content = mapM parseLine (lines content)
+
+processClusters :: [Pixel] -> Clusters -> StdGen -> Either ExceptionType Clusters
+processClusters pixels initialClusters seed =
+    let clusters = assignToClusters initialClusters pixels
+    in if all (not . null . cPixels) clusters
+        then Right clusters
+        else retryWithNewClusters pixels clusters seed
+
+retryWithNewClusters :: [Pixel] -> Clusters -> StdGen -> Either ExceptionType Clusters
+retryWithNewClusters pixels clusters seed =
+    let (newSeed, nextSeed) = split seed
+        newClusters = createCluster (length clusters) newSeed
+    in parseImage (unlines (map show pixels)) newClusters nextSeed
