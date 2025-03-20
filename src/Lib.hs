@@ -42,7 +42,7 @@ data Pixel = Pixel {
 } deriving (Eq)
 
 instance Show Pixel where
-    show (Pixel color pos) = show pos ++ " " ++ show color ++ "\n"
+    show (Pixel color pos) = show pos ++ " " ++ show color
 
 data Cluster = Cluster {
     cColor :: Color,
