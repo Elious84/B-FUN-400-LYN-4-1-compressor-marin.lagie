@@ -6,7 +6,7 @@
 --}
 
 import System.Random (newStdGen)
-import Cluster (createCluster)
+import Cluster (createValidatedClusters)
 import ImageParser (parseImage)
 
 -- parseArgs :: String -> Maybe (Int, Int, Int)
@@ -19,6 +19,6 @@ main :: IO ()
 main = do
     seed <- newStdGen
     content <- readFile "pixels/subjectExemple.in"
-    case parseImage content $ createCluster 2 seed of
+    case parseImage content $ createValidatedClusters 2 seed of
         Left err -> putStrLn $ "Error: " ++ show err
         Right clusters -> print clusters
