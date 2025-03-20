@@ -16,15 +16,15 @@ module Lib (
 
 type Position = (Int, Int)
 type Number = Int
-type Limit = Float
+type Limit = Double
 type File = String
 type Pixels = [Pixel]
 type Clusters = [Cluster]
 
 data ArgStruct = ArgStruct {
-    nb :: Number,
-    limit :: Limit,
-    file :: File
+    nb :: Maybe Number,
+    limit :: Maybe Limit,
+    file :: Maybe File
 }
 
 data Color = Color {
