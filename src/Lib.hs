@@ -10,7 +10,6 @@ module Lib (
     ArgStruct(..),
     Cluster(..),
     Color(..),
-    Pos(..),
     Pixel(..),
     File,
     Pixels) where
@@ -28,24 +27,19 @@ data ArgStruct = ArgStruct {
     file :: File
 }
 
-data Pos = Pos {
-    x :: Int,
-    y :: Int
-}
-
 data Color = Color {
     r :: Int,
     g :: Int,
     b :: Int
-}
+} deriving (Eq)
 
 instance Show Color where
-    show (Color r g b) = show (r, g, b)
+    show (Color r1 g1 b1) = show (r1, g1, b1)
 
 data Pixel = Pixel {
     pColor :: Color,
     pPos :: Position
-}
+} deriving (Eq)
 
 instance Show Pixel where
     show (Pixel color pos) = show pos ++ " " ++ show color ++ "\n"
@@ -53,7 +47,7 @@ instance Show Pixel where
 data Cluster = Cluster {
     cColor :: Color,
     cPixels :: Pixels
-}
+} deriving (Eq)
 
 instance Show Cluster where
     show (Cluster color pixels) = "--\n" ++ show color ++ "\n-\n" ++ 
