@@ -15,15 +15,6 @@ import System.Random (StdGen, randomR)
 import Compressor (kmeans)
 import Data.List (minimumBy)
 
--- | Check if all clusters are not empty
--- | StdGen is the seed for the random generator
--- | Clusters is the list of clusters to check
--- | Int is the number of clusters to create
--- validateClusters :: StdGen -> Clusters -> Int -> Clusters
--- validateClusters seed clusters size
---     | all (not . null . cPixels) clusters = clusters
---     | otherwise = createCluster size seed
-
 -- | Generate a random color
 -- | StdGen is the seed for the random generator
 -- | Return a tuple with a random color and the new seed
