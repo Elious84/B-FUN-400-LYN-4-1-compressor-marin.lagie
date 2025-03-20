@@ -1,25 +1,36 @@
-{--
--- EPITECH PROJECT, 2024
+{-
+-- EPITECH PROJECT, 2025
 -- B-FUN-400-LYN-4-1-compressor-marin.lagie
 -- File description:
--- Main.hs
---}
+-- Main
+-}
 
-import System.Random (newStdGen)
+import System.Random (newStdGen, StdGen)
 import Cluster (createCluster)
 import ImageParser (parseImage)
 import System.Environment (getArgs)
-import ArgsParser(parseArgs, checkArgs, defaultArgStruct)
+import ArgsParser (parseArgs, checkArgs, defaultArgStruct)
 import Error (handleError)
+import Lib (ArgStruct(..), Cluster(..))
 
 main :: IO ()
 main = do
     args <- getArgs
     seed <- newStdGen
-    parsedArgs <- parseArgs defaultArgStruct args
-    case checkArgs parsedArgs of
+    argStruct <- parseArgs defaultArgStruct args
+    handleParsedArgs argStruct seed
+
+handleParsedArgs :: ArgStruct -> StdGen -> IO ()
+handleParsedArgs argStruct seed =
+    case checkArgs argStruct of
         Left err -> handleError err
-        Right argStruct -> 
-            case parseImage argStruct (createCluster 2 seed) seed of
-                Left err -> handleError err
-                Right clusters -> print clusters
+        Right validArgs ->
+            case nb validArgs of
+                Just n  -> handleClusterCreation n seed validArgs
+                Nothing -> putStrLn "Error: Invalid number"
+
+handleClusterCreation :: Int -> StdGen -> ArgStruct -> IO ()
+handleClusterCreation n seed argStruct =
+    case parseImage argStruct (createCluster n seed) seed of
+        Left err      -> handleError err
+        Right clusters -> print clusters
