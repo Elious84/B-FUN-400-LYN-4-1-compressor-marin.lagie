@@ -33,4 +33,4 @@ handleClusterCreation :: Int -> StdGen -> ArgStruct -> IO ()
 handleClusterCreation n seed argStruct =
     case parseImage argStruct (createCluster n seed) seed of
         Left err      -> handleError err
-        Right clusters -> displayCluster clusters
+        Right clusters -> displayCluster $ compressor clusters
