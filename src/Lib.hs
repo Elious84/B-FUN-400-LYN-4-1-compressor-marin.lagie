@@ -50,5 +50,5 @@ data Cluster = Cluster {
 } deriving (Eq)
 
 instance Show Cluster where
-    show (Cluster color pixels) = "--\n" ++ show color ++ "\n-\n" ++ 
-        concatMap (\a -> show a ++ "\n") pixels
+    show (Cluster color pixels) = "--\n" ++ show color ++ "\n-" ++ 
+        concatMap (\a -> "\n" ++ show a) pixels
