@@ -14,11 +14,11 @@ import Error (handleError)
 import Lib (ArgStruct(..))
 
 main :: IO ()
-main = do
-    args <- getArgs
-    seed <- newStdGen
-    argStruct <- parseArgs defaultArgStruct args
-    handleParsedArgs argStruct seed
+main =
+    getArgs >>= (\args ->
+        newStdGen >>= (\seed ->
+            parseArgs defaultArgStruct args >>= (\argStruct ->
+                handleParsedArgs argStruct seed)))
 
 handleParsedArgs :: ArgStruct -> StdGen -> IO ()
 handleParsedArgs argStruct seed =
