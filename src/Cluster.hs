@@ -8,7 +8,8 @@
 module Cluster (createCluster,
     assignToClusters,
     findClosestCluster,
-    addPixelToCluster) where
+    addPixelToCluster,
+    displayCluster) where
 
 import Lib (Clusters, Cluster(..), Color(..), Pixels, Pixel(..))
 import System.Random (StdGen, randomR)
@@ -64,3 +65,10 @@ findClosestCluster clusters color =
 -- | Return the cluster with the pixel added
 addPixelToCluster :: Cluster -> Pixel -> Cluster
 addPixelToCluster (Cluster color pixels) pixel = Cluster color (pixel : pixels)
+
+-- | Display a cluster
+-- | Clusters is the list of clusters to display
+-- | Return nothing
+displayCluster :: Clusters -> IO ()
+displayCluster [] = return ()
+displayCluster (c : cn) = putStrLn (show c) >> displayCluster cn

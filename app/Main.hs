@@ -6,12 +6,12 @@
 -}
 
 import System.Random (newStdGen, StdGen)
-import Cluster (createCluster)
+import Cluster (createCluster, displayCluster)
 import ImageParser (parseImage)
 import System.Environment (getArgs)
 import ArgsParser (parseArgs, checkArgs, defaultArgStruct)
 import Error (handleError)
-import Lib (ArgStruct(..), Cluster(..))
+import Lib (ArgStruct(..))
 
 main :: IO ()
 main = do
@@ -33,4 +33,4 @@ handleClusterCreation :: Int -> StdGen -> ArgStruct -> IO ()
 handleClusterCreation n seed argStruct =
     case parseImage argStruct (createCluster n seed) seed of
         Left err      -> handleError err
-        Right clusters -> print clusters
+        Right clusters -> displayCluster clusters
