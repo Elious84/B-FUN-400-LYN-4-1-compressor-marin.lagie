@@ -32,3 +32,6 @@ assToClusters :: Clusters -> Pixels -> Clusters
 assToClusters clusters pixels =
     let emptyClusters = initializeClusters clusters
     in foldl assignPixelToCluster emptyClusters pixels
+
+initializeClusters :: Clusters -> Clusters
+initializeClusters clusters = map (\c -> Cluster (cColor c) []) clusters
