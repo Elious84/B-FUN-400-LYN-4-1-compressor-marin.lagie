@@ -13,7 +13,7 @@ module Cluster (createCluster,
 
 import Lib (Clusters, Cluster(..), Color(..), Pixels, Pixel(..))
 import System.Random (StdGen, randomR)
-import Compressor (kmeans)
+import ImageParser (distance)
 import Data.List (minimumBy)
 
 -- | Generate a random color
@@ -56,8 +56,8 @@ assignToClusters clusters pixels = foldl assignPixelToCluster clusters pixels
 findClosestCluster :: Clusters -> Color -> Maybe Cluster
 findClosestCluster [] _ = Nothing
 findClosestCluster clusters color =
-    Just $ minimumBy (\c1 c2 -> compare (kmeans (cColor c1) color) 
-        (kmeans (cColor c2) color)) clusters
+    Just $ minimumBy (\c1 c2 -> compare (distance (cColor c1) color) 
+        (distance (cColor c2) color)) clusters
 
 -- | Add a pixel to a cluster
 -- | Cluster is the cluster to add the pixel to

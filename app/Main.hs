@@ -6,10 +6,8 @@
 -}
 
 
-module Main where
-
 import System.Random (newStdGen, StdGen)
-import Cluster (createCluster)
+import Cluster (createCluster, displayCluster)
 import ImageParser (parseImage)
 import System.Environment (getArgs)
 import ArgsParser (parseArgs, checkArgs, defaultArgStruct)
@@ -41,8 +39,8 @@ handleClusterCreation n seed argStruct =
             case limit argStruct of
                 Just l -> do
                     finalClusters <- iterateToConvergence initialClusters l
-                    print finalClusters
-                Nothing -> print initialClusters
+                    displayCluster finalClusters
+                Nothing -> displayCluster initialClusters
 
 iterateToConvergence :: Clusters -> Double -> IO Clusters
 iterateToConvergence clusters convergenceLimit =
