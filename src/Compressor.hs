@@ -35,3 +35,12 @@ assToClusters clusters pixels =
 
 initializeClusters :: Clusters -> Clusters
 initializeClusters clusters = map (\c -> Cluster (cColor c) []) clusters
+
+assignPixelToCluster :: Clusters -> Pixel -> Clusters
+assignPixelToCluster currentClusters pixel =
+    case fClosestCluster currentClusters (pColor pixel) of
+        Nothing -> currentClusters
+        Just closestCluster ->
+            map (\c -> if cColor c == cColor closestCluster
+                       then adjoutPixelToCluster c pixel
+                       else c) currentClusters
