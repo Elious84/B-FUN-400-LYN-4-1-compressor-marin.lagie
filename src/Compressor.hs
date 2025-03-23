@@ -8,8 +8,7 @@
 module Compressor (kmeans, changedCluster,
     assignToNewClusters, runIteration, hasConverged) where
 
-import System.Random (StdGen, randomR)
-import Lib (Clusters, ArgStruct(..), Cluster(..), Pixels, Pixel(..), Color(..))
+import Lib (Clusters, Cluster(..), Pixels, Pixel(..), Color(..))
 import Data.List (minimumBy)
 
 kmeans :: Color -> Color -> Double

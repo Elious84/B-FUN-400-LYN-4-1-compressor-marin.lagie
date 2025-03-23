@@ -9,10 +9,8 @@ module ImageParser (parseImage, parsePixelsFromContent) where
 
 import Lib (ArgStruct(..), Cluster(..), Color(..), Pixel(..), Clusters)
 import System.Random (StdGen)
-import Data.Char (isDigit)
-import Compressor (assignToNewClusters)
 import Error (ExceptionType(..))
-import Data.List (isPrefixOf, isInfixOf)
+import Data.List (isPrefixOf)
 import Text.Read (readMaybe)
 import Data.List (minimumBy)
 

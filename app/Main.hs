@@ -5,6 +5,7 @@
 -- Main
 -}
 
+
 module Main where
 
 import System.Random (newStdGen, StdGen)
