@@ -29,7 +29,7 @@ handleParsedArgs argStruct seed =
         Left err -> handleError err
         Right validArgs ->
             case nb validArgs of
-                Just n  -> handleClusterCreation n seed validArgs
+                Just n -> handleClusterCreation n seed validArgs
                 Nothing -> putStrLn "Error: Invalid number"
 
 handleClusterCreation :: Int -> StdGen -> ArgStruct -> IO ()
