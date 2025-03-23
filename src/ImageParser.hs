@@ -1,59 +1,91 @@
-{-- 
--- EPITECH PROJECT, 2024
+{-
+-- EPITECH PROJECT, 2025
 -- B-FUN-400-LYN-4-1-compressor-marin.lagie
 -- File description:
--- ImageParser.hs
---}
+-- ImageParser
+-}
 
-module ImageParser (parseImage) where
+module ImageParser (parseImage, parsePixelsFromContent) where
 
+import Lib (ArgStruct(..), Cluster(..), Color(..), Pixel(..), Clusters)
+import System.Random (StdGen)
+import Data.Char (isDigit)
+import Compressor (assignToNewClusters)
+import Error (ExceptionType(..))
+import Data.List (isPrefixOf, isInfixOf)
 import Text.Read (readMaybe)
-import Error (ExceptionType(FileError))
-import Lib (File, Pixel(..), Color(..), Clusters, Cluster(..), ArgStruct(..), Pixels)
-import Cluster (assignToClusters, createCluster)
-import System.Random (StdGen, split)
+import Data.List (minimumBy)
 
-parseLine :: String -> Maybe Pixel
-parseLine line = case words line of
-    [pos, color] -> do
-        (x, y) <- parsePosition pos
-        (red, green, blue) <- parseColor color
-        if all (\v -> v >= 0 && v <= 255) [red, green, blue]
-            then Just (Pixel (Color red green blue) (x, y))
-            else Nothing
-    _ -> Nothing
+parseColor :: String -> Maybe Color
+parseColor s =
+    let trimmed = filter (\c -> c /= '(' && c /= ')') s
+        parts = words $ map (\c -> if c == ',' then ' ' else c) trimmed
+    in if length parts >= 3
+       then case (readMaybe (parts !! 0) :: Maybe Int,
+                  readMaybe (parts !! 1) :: Maybe Int,
+                  readMaybe (parts !! 2) :: Maybe Int) of
+            (Just r', Just g', Just b') -> Just (Color r' g' b')
+            _ -> Nothing
+       else Nothing
 
-parseColor :: String -> Maybe (Int, Int, Int)
-parseColor color = case readMaybe color of
-    Just (red, green, blue) -> Just (red, green, blue)
-    Nothing -> Nothing
 
 parsePosition :: String -> Maybe (Int, Int)
-parsePosition s = case words (map (\c -> if c == ',' || c == '(' || c == ')' 
-    then ' ' else c) s) of
-    [x, y] -> (,) <$> readMaybe x <*> readMaybe y
-    _ -> Nothing
+parsePosition s =
+    let trimmed = filter (\c -> c /= '(' && c /= ')') s
+        parts = words $ map (\c -> if c == ',' then ' ' else c) trimmed
+    in if length parts >= 2
+       then case (readMaybe (parts !! 0) :: Maybe Int, 
+                  readMaybe (parts !! 1) :: Maybe Int) of
+            (Just x, Just y) -> Just (x, y)
+            _ -> Nothing
+       else Nothing
+
+parsePixel :: String -> Maybe Pixel
+parsePixel line =
+    let parts = words line
+    in if length parts >= 2
+        then Pixel <$> parseColor (parts !! 1) <*> parsePosition (parts !! 0)
+        else Nothing
+
+
+parsePixelsFromContent :: String -> [Pixel]
+parsePixelsFromContent content =
+    let ls = lines content
+        pixelLines = filter (\l -> not
+            ("--" `isPrefixOf` l) && not ("-" `isPrefixOf` l)) ls
+    in foldr (\l acc -> case parsePixel l of
+                           Just pixel -> pixel : acc
+                           Nothing -> acc) [] pixelLines
 
 parseImage :: ArgStruct -> Clusters -> StdGen -> Either ExceptionType Clusters
-parseImage arg initialClusters seed =
-    case file arg of
-        Nothing -> Left (FileError "File not provided")
-        Just content -> case parsePixels content of
-            Nothing -> Left (FileError "Invalid file format")
-            Just pixels -> processClusters pixels initialClusters seed arg
+parseImage args initialClusters _ = do
+    content <- maybe (Left $ FileError "Error") Right (file args)
+    let pixels = parsePixelsFromContent content
+    Right $ assignPixelsToClusters pixels initialClusters
 
-parsePixels :: File -> Maybe Pixels
-parsePixels content = mapM parseLine (lines content)
+assignPixelsToClusters :: [Pixel] -> Clusters -> Clusters
+assignPixelsToClusters pixels clusters =
+    foldr assignPixel clusters pixels
 
-processClusters :: Pixels -> Clusters -> StdGen -> ArgStruct -> Either ExceptionType Clusters
-processClusters pixels initialClusters seed arg =
-    let clusters = assignToClusters initialClusters pixels
-    in if all (not . null . cPixels) clusters
-        then Right clusters
-        else retryWithNewClusters arg clusters seed
+assignPixel :: Pixel -> Clusters -> Clusters
+assignPixel p clusters =
+    case findClosestCluster clusters (pColor p) of
+        Nothing -> clusters
+        Just closest -> map (updateCluster closest p) clusters
 
-retryWithNewClusters :: ArgStruct -> Clusters -> StdGen -> Either ExceptionType Clusters
-retryWithNewClusters arg clusters seed =
-    let (newSeed, nextSeed) = split seed
-        newClusters = createCluster (length clusters) newSeed
-    in parseImage arg newClusters nextSeed
+findClosestCluster :: Clusters -> Color -> Maybe Cluster
+findClosestCluster [] _ = Nothing
+findClosestCluster clusters color =
+    Just $ minimumBy (compareDistance color) clusters
+  where
+    compareDistance col c1 c2 = compare
+        (colorDistance (cColor c1) col) (colorDistance (cColor c2) col)
+
+colorDistance :: Color -> Color -> Double
+colorDistance c1 c2 = sqrt . fromIntegral $
+    ((r c1 - r c2) ^ 2) + ((g c1 - g c2) ^ 2) + ((b c1 - b c2) ^ 2)
+
+updateCluster :: Cluster -> Pixel -> Cluster -> Cluster
+updateCluster closest p c
+    | c == closest = Cluster (cColor c) (p : cPixels c)
+    | otherwise = c
