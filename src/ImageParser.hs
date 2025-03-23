@@ -5,7 +5,7 @@
 -- ImageParser
 -}
 
-module ImageParser (parseImage, parsePixelsFromContent) where
+module ImageParser (parseImage, parsePixelsFromContent, distance) where
 
 import Lib (ArgStruct(..), Cluster(..), Color(..), Pixel(..), Clusters)
 import System.Random (StdGen)
@@ -77,11 +77,13 @@ findClosestCluster clusters color =
     Just $ minimumBy (compareDistance color) clusters
   where
     compareDistance col c1 c2 = compare
-        (colorDistance (cColor c1) col) (colorDistance (cColor c2) col)
+        (distance (cColor c1) col) (distance (cColor c2) col)
 
-colorDistance :: Color -> Color -> Double
-colorDistance c1 c2 = sqrt . fromIntegral $
-    ((r c1 - r c2) ^ 2) + ((g c1 - g c2) ^ 2) + ((b c1 - b c2) ^ 2)
+distance :: Color -> Color -> Double
+distance c1 c2 = sqrt (fromIntegral (
+    ((r c1) - (r c2)) ^ (2 :: Int) + 
+    ((g c1) - (g c2)) ^ (2 :: Int) + 
+    ((b c1) - (b c2)) ^ (2 :: Int)))
 
 updateCluster :: Cluster -> Pixel -> Cluster -> Cluster
 updateCluster closest p c

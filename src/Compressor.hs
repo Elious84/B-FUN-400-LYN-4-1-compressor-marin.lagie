@@ -5,23 +5,18 @@
 -- Compressor.hs
 --}
 
-module Compressor (kmeans, changedCluster,
+module Compressor (changedCluster,
     assignToNewClusters, runIteration, hasConverged) where
 
+import ImageParser (distance)
 import Lib (Clusters, Cluster(..), Pixels, Pixel(..), Color(..))
 import Data.List (minimumBy)
-
-kmeans :: Color -> Color -> Double
-kmeans c1 c2 = sqrt (fromIntegral (
-    ((r c1) - (r c2)) ^ (2 :: Int) + 
-    ((g c1) - (g c2)) ^ (2 :: Int) + 
-    ((b c1) - (b c2)) ^ (2 :: Int)))
 
 fClosestCluster :: Clusters -> Color -> Maybe Cluster
 fClosestCluster [] _ = Nothing
 fClosestCluster clusters color =
-    Just $ minimumBy (\c1 c2 -> compare (kmeans (cColor c1) color)
-                                        (kmeans (cColor c2) color)) clusters
+    Just $ minimumBy (\c1 c2 -> compare (distance (cColor c1) color)
+                                        (distance (cColor c2) color)) clusters
 
 adjoutPixelToCluster :: Cluster -> Pixel -> Cluster
 adjoutPixelToCluster (Cluster color pixels)
@@ -80,6 +75,6 @@ hasConverged oldClusters newClusters limit =
     then False
     else maxDistance <= limit
   where
-    maxDistance = maximum $ zipWith kmeans
+    maxDistance = maximum $ zipWith distance
                              (map cColor oldClusters)
                              (map cColor newClusters)
