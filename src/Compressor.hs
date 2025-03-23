@@ -27,3 +27,8 @@ fClosestCluster clusters color =
 adjoutPixelToCluster :: Cluster -> Pixel -> Cluster
 adjoutPixelToCluster (Cluster color pixels)
     pixel = Cluster color (pixel : pixels)
+
+assToClusters :: Clusters -> Pixels -> Clusters
+assToClusters clusters pixels =
+    let emptyClusters = initializeClusters clusters
+    in foldl assignPixelToCluster emptyClusters pixels
