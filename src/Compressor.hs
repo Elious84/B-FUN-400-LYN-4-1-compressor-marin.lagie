@@ -44,3 +44,12 @@ assignPixelToCluster currentClusters pixel =
             map (\c -> if cColor c == cColor closestCluster
                        then adjoutPixelToCluster c pixel
                        else c) currentClusters
+
+computeAverageColor :: [Pixel] -> Color
+computeAverageColor [] = Color 0 0 0
+computeAverageColor pxs =
+    let (rs, gs, bs) = unzip3 [(r c, g c, b c) | Pixel c _ <- pxs]
+        len = fromIntegral (length pxs) :: Float
+    in Color (round ((fromIntegral (sum rs)) / len))
+             (round ((fromIntegral (sum gs)) / len))
+             (round ((fromIntegral (sum bs)) / len))
