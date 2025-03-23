@@ -53,3 +53,12 @@ computeAverageColor pxs =
     in Color (round ((fromIntegral (sum rs)) / len))
              (round ((fromIntegral (sum gs)) / len))
              (round ((fromIntegral (sum bs)) / len))
+
+changedCluster :: Clusters -> Clusters
+changedCluster = map updateCluster
+  where
+    updateCluster :: Cluster -> Cluster
+    updateCluster (Cluster _ []) = Cluster (Color 0 0 0) []
+    updateCluster (Cluster _ pixels) =
+        let avgColor = computeAverageColor pixels
+        in Cluster avgColor pixels
