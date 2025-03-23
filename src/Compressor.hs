@@ -69,3 +69,18 @@ assignToNewClusters oldClusters _ =
         newClusterColors = map (\c -> cColor c) (changedCluster oldClusters)
         emptyNewClusters = map (\c -> Cluster c []) newClusterColors
     in assToClusters emptyNewClusters allPixels
+
+runIteration :: Clusters -> Clusters
+runIteration clusters =
+    let allPixels = concatMap cPixels clusters
+    in assignToNewClusters clusters allPixels
+
+hasConverged :: Clusters -> Clusters -> Double -> Bool
+hasConverged oldClusters newClusters limit =
+    if length oldClusters /= length newClusters
+    then False
+    else maxDistance <= limit
+  where
+    maxDistance = maximum $ zipWith kmeans
+                             (map cColor oldClusters)
+                             (map cColor newClusters)
