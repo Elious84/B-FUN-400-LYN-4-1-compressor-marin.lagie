@@ -62,3 +62,10 @@ changedCluster = map updateCluster
     updateCluster (Cluster _ pixels) =
         let avgColor = computeAverageColor pixels
         in Cluster avgColor pixels
+
+assignToNewClusters :: Clusters -> Pixels -> Clusters
+assignToNewClusters oldClusters _ =
+    let allPixels = concatMap cPixels oldClusters
+        newClusterColors = map (\c -> cColor c) (changedCluster oldClusters)
+        emptyNewClusters = map (\c -> Cluster c []) newClusterColors
+    in assToClusters emptyNewClusters allPixels
