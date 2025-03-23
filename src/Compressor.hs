@@ -23,3 +23,7 @@ fClosestCluster [] _ = Nothing
 fClosestCluster clusters color =
     Just $ minimumBy (\c1 c2 -> compare (kmeans (cColor c1) color)
                                         (kmeans (cColor c2) color)) clusters
+
+adjoutPixelToCluster :: Cluster -> Pixel -> Cluster
+adjoutPixelToCluster (Cluster color pixels)
+    pixel = Cluster color (pixel : pixels)
