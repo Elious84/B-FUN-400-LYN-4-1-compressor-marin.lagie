@@ -5,20 +5,23 @@
 -- Main
 -}
 
+module Main where
+
 import System.Random (newStdGen, StdGen)
-import Cluster (createCluster, displayCluster)
+import Cluster (createCluster)
 import ImageParser (parseImage)
 import System.Environment (getArgs)
 import ArgsParser (parseArgs, checkArgs, defaultArgStruct)
 import Error (handleError)
-import Lib (ArgStruct(..))
+import Lib (ArgStruct(..), Clusters)
+import Compressor (runIteration, hasConverged)
 
 main :: IO ()
-main =
-    getArgs >>= (\args ->
-        newStdGen >>= (\seed ->
-            parseArgs defaultArgStruct args >>= (\argStruct ->
-                handleParsedArgs argStruct seed)))
+main = do
+    args <- getArgs
+    seed <- newStdGen
+    argStruct <- parseArgs defaultArgStruct args
+    handleParsedArgs argStruct seed
 
 handleParsedArgs :: ArgStruct -> StdGen -> IO ()
 handleParsedArgs argStruct seed =
