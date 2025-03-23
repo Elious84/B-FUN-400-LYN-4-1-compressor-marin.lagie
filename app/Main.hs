@@ -35,5 +35,10 @@ handleParsedArgs argStruct seed =
 handleClusterCreation :: Int -> StdGen -> ArgStruct -> IO ()
 handleClusterCreation n seed argStruct =
     case parseImage argStruct (createCluster n seed) seed of
-        Left err      -> handleError err
-        Right clusters -> displayCluster clusters
+        Left err -> handleError err
+        Right initialClusters ->
+            case limit argStruct of
+                Just l -> do
+                    finalClusters <- iterateToConvergence initialClusters l
+                    print finalClusters
+                Nothing -> print initialClusters
