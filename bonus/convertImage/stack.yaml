@@ -1,0 +1,4 @@
+resolver: lts-23.3  # ou une version supportant GHC 9.6.x
+
+packages:
+- .
