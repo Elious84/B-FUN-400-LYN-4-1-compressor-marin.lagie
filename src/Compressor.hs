@@ -12,31 +12,24 @@ import ImageParser (distance)
 import Lib (Clusters, Cluster(..), Pixels, Pixel(..), Color(..))
 import Data.List (minimumBy)
 
-fClosestCluster :: Clusters -> Color -> Maybe Cluster
-fClosestCluster [] _ = Nothing
-fClosestCluster clusters color =
+closestCluster :: Clusters -> Color -> Maybe Cluster
+closestCluster [] _ = Nothing
+closestCluster clusters color =
     Just $ minimumBy (\c1 c2 -> compare (distance (cColor c1) color)
                                         (distance (cColor c2) color)) clusters
 
-adjoutPixelToCluster :: Cluster -> Pixel -> Cluster
-adjoutPixelToCluster (Cluster color pixels)
-    pixel = Cluster color (pixel : pixels)
-
-assToClusters :: Clusters -> Pixels -> Clusters
-assToClusters clusters pixels =
-    let emptyClusters = initializeClusters clusters
-    in foldl assignPixelToCluster emptyClusters pixels
-
-initializeClusters :: Clusters -> Clusters
-initializeClusters clusters = map (\c -> Cluster (cColor c) []) clusters
+addPixelToCluster :: Cluster -> Pixel -> Cluster
+addPixelToCluster (Cluster color pixels) pixel =
+    Cluster color (pixel : pixels)
 
 assignPixelToCluster :: Clusters -> Pixel -> Clusters
 assignPixelToCluster currentClusters pixel =
-    case fClosestCluster currentClusters (pColor pixel) of
+    case closestCluster (filter (\c -> cColor c /= Color 0 0 0)
+        currentClusters) (pColor pixel) of
         Nothing -> currentClusters
-        Just closestCluster ->
-            map (\c -> if cColor c == cColor closestCluster
-                       then adjoutPixelToCluster c pixel
+        Just nearestCluster ->
+            map (\c -> if cColor c == cColor nearestCluster
+                       then addPixelToCluster c pixel
                        else c) currentClusters
 
 computeAverageColor :: [Pixel] -> Color
@@ -44,25 +37,24 @@ computeAverageColor [] = Color 0 0 0
 computeAverageColor pxs =
     let (rs, gs, bs) = unzip3 [(r c, g c, b c) | Pixel c _ <- pxs]
         len = fromIntegral (length pxs) :: Float
-    in Color (round ((fromIntegral (sum rs)) / len))
-             (round ((fromIntegral (sum gs)) / len))
-             (round ((fromIntegral (sum bs)) / len))
+    in Color (round (fromIntegral (sum rs) / len))
+             (round (fromIntegral (sum gs) / len))
+             (round (fromIntegral (sum bs) / len))
 
 changedCluster :: Clusters -> Clusters
 changedCluster = map updateCluster
   where
-    updateCluster :: Cluster -> Cluster
+    updateCluster (Cluster (Color 0 0 0) _) = Cluster (Color 0 0 0) []
     updateCluster (Cluster _ []) = Cluster (Color 0 0 0) []
     updateCluster (Cluster _ pixels) =
         let avgColor = computeAverageColor pixels
         in Cluster avgColor pixels
 
 assignToNewClusters :: Clusters -> Pixels -> Clusters
-assignToNewClusters oldClusters _ =
-    let allPixels = concatMap cPixels oldClusters
-        newClusterColors = map (\c -> cColor c) (changedCluster oldClusters)
+assignToNewClusters oldClusters pixels =
+    let newClusterColors = map cColor (changedCluster oldClusters)
         emptyNewClusters = map (\c -> Cluster c []) newClusterColors
-    in assToClusters emptyNewClusters allPixels
+    in foldl assignPixelToCluster emptyNewClusters pixels
 
 runIteration :: Clusters -> Clusters
 runIteration clusters =
