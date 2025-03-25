@@ -71,4 +71,4 @@ addPixelToCluster (Cluster color pixels) pixel = Cluster color (pixel : pixels)
 -- | Return nothing
 displayCluster :: Clusters -> IO ()
 displayCluster [] = return ()
-displayCluster (c : cn) = displayCluster cn
+displayCluster (c : cn) = putStrLn (show c) >> displayCluster cn
