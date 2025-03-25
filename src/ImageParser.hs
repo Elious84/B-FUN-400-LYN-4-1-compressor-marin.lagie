@@ -18,25 +18,24 @@ parseColor :: String -> Maybe Color
 parseColor s =
     let trimmed = filter (\c -> c /= '(' && c /= ')') s
         parts = words $ map (\c -> if c == ',' then ' ' else c) trimmed
-    in if length parts >= 3
-       then case (readMaybe (parts !! 0) :: Maybe Int,
-                  readMaybe (parts !! 1) :: Maybe Int,
-                  readMaybe (parts !! 2) :: Maybe Int) of
-            (Just r', Just g', Just b') -> Just (Color r' g' b')
-            _ -> Nothing
-       else Nothing
-
+    in case parts of
+        (r:g:b:_) -> case (readMaybe r :: Maybe Int,
+                           readMaybe g :: Maybe Int,
+                           readMaybe b :: Maybe Int) of
+                        (Just r', Just g', Just b') -> Just (Color r' g' b')
+                        _ -> Nothing
+        _ -> Nothing
 
 parsePosition :: String -> Maybe (Int, Int)
 parsePosition s =
     let trimmed = filter (\c -> c /= '(' && c /= ')') s
         parts = words $ map (\c -> if c == ',' then ' ' else c) trimmed
-    in if length parts >= 2
-       then case (readMaybe (parts !! 0) :: Maybe Int, 
-                  readMaybe (parts !! 1) :: Maybe Int) of
-            (Just x, Just y) -> Just (x, y)
-            _ -> Nothing
-       else Nothing
+    in case parts of
+        (x:y:_) -> case (readMaybe x :: Maybe Int, 
+                         readMaybe y :: Maybe Int) of
+                        (Just x', Just y') -> Just (x', y')
+                        _ -> Nothing
+        _ -> Nothing
 
 parsePixel :: String -> Maybe Pixel
 parsePixel line =
