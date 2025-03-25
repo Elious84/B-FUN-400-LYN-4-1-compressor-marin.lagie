@@ -1,4 +1,4 @@
-{-- 
+{--
 -- EPITECH PROJECT, 2024
 -- B-FUN-400-LYN-4-1-compressor-marin.lagie
 -- File description:
@@ -44,11 +44,11 @@ computeAverageColor pxs =
 changedCluster :: Clusters -> Clusters
 changedCluster = map updateCluster
   where
-    updateCluster (Cluster (Color 0 0 0) _) = Cluster (Color 0 0 0) []
-    updateCluster (Cluster _ []) = Cluster (Color 0 0 0) []
+    updateCluster (Cluster color []) = Cluster color []
     updateCluster (Cluster _ pixels) =
         let avgColor = computeAverageColor pixels
         in Cluster avgColor pixels
+
 
 assignToNewClusters :: Clusters -> Pixels -> Clusters
 assignToNewClusters oldClusters pixels =
