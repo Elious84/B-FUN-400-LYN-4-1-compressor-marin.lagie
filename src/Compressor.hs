@@ -1,9 +1,9 @@
-{-
--- EPITECH PROJECT, 2025
+{--
+-- EPITECH PROJECT, 2024
 -- B-FUN-400-LYN-4-1-compressor-marin.lagie
 -- File description:
--- Compressor
--}
+-- Compressor.hs
+--}
 
 module Compressor (changedCluster,
     assignToNewClusters, runIteration, hasConverged) where
@@ -11,8 +11,6 @@ module Compressor (changedCluster,
 import ImageParser (distance)
 import Lib (Clusters, Cluster(..), Pixels, Pixel(..), Color(..))
 import Data.List (minimumBy)
-import System.Random (randomRIO)
-import Control.Monad.State
 
 closestCluster :: Clusters -> Color -> Maybe Cluster
 closestCluster [] _ = Nothing
@@ -43,57 +41,25 @@ computeAverageColor pxs =
              (round (fromIntegral (sum gs) / len))
              (round (fromIntegral (sum bs) / len))
 
-changedCluster :: Clusters -> IO Clusters
-changedCluster clusters = evalStateT
-    (mapM (updateCluster clusters) clusters) []
+changedCluster :: Clusters -> Clusters
+changedCluster = map updateCluster
+  where
+    updateCluster (Cluster color []) = Cluster color []
+    updateCluster (Cluster _ pixels) =
+        let avgColor = computeAverageColor pixels
+        in Cluster avgColor pixels
 
-updateCluster :: Clusters -> Cluster -> StateT [Color] IO Cluster
-updateCluster allClusters (Cluster _ []) = do
-    validClusters <- liftIO $ getValidClusters allClusters
-    if null validClusters
-        then return defaultCluster
-        else selectNewCluster validClusters
-updateCluster _ (Cluster _ pixels) =
-    return $ Cluster (computeAverageColor pixels) pixels
 
-getValidClusters :: Clusters -> IO Clusters
-getValidClusters = return . filter hasEnoughPixels
-  where hasEnoughPixels (Cluster _ pixels) = length pixels > 1
-
-defaultCluster :: Cluster
-defaultCluster = Cluster (Color 0 0 0) []
-
-selectNewCluster :: Clusters -> StateT [Color] IO Cluster
-selectNewCluster validClusters = do
-    randomIndex <- liftIO $ randomRIO (0, length validClusters - 1)
-    let Cluster _ pixels = validClusters !! randomIndex
-    availablePixels <- getAvailablePixels pixels
-    if null availablePixels
-        then return defaultCluster
-        else selectPixel availablePixels
-
-getAvailablePixels :: [Pixel] -> StateT [Color] IO [Pixel]
-getAvailablePixels pixels = do
-    usedColors <- get
-    return $ filter (\(Pixel color _) -> color `notElem` usedColors) pixels
-
-selectPixel :: [Pixel] -> StateT [Color] IO Cluster
-selectPixel availablePixels = do
-    randomPixelIndex <- liftIO $ randomRIO (0, length availablePixels - 1)
-    let Pixel chosenColor _ = availablePixels !! randomPixelIndex
-    modify (chosenColor :)
-    return $ Cluster chosenColor [Pixel chosenColor (0, 0)]
-
-assignToNewClusters :: Clusters -> Pixels -> IO Clusters
-assignToNewClusters oldClusters pixels = do
-    newClusters <- changedCluster oldClusters
-    let newClusterColors = map cColor newClusters
+assignToNewClusters :: Clusters -> Pixels -> Clusters
+assignToNewClusters oldClusters pixels =
+    let newClusterColors = map cColor (changedCluster oldClusters)
         emptyNewClusters = map (\c -> Cluster c []) newClusterColors
-    return $ foldl assignPixelToCluster emptyNewClusters pixels
+    in foldl assignPixelToCluster emptyNewClusters pixels
 
-runIteration :: Clusters -> IO Clusters
-runIteration clusters = assignToNewClusters
-    clusters (concatMap cPixels clusters)
+runIteration :: Clusters -> Clusters
+runIteration clusters =
+    let allPixels = concatMap cPixels clusters
+    in assignToNewClusters clusters allPixels
 
 hasConverged :: Clusters -> Clusters -> Double -> Bool
 hasConverged oldClusters newClusters limit =
