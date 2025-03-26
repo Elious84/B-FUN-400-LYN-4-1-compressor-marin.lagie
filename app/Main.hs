@@ -43,8 +43,8 @@ handleClusterCreation n seed argStruct =
                 Nothing -> displayCluster initialClusters
 
 iterateToConvergence :: Clusters -> Double -> IO Clusters
-iterateToConvergence clusters convergenceLimit =
-    let newClusters = runIteration clusters
-    in if hasConverged clusters newClusters convergenceLimit
+iterateToConvergence clusters convergenceLimit = do
+    newClusters <- runIteration clusters
+    if hasConverged clusters newClusters convergenceLimit
         then return newClusters
         else iterateToConvergence newClusters convergenceLimit
