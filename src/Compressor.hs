@@ -5,12 +5,7 @@
 -- Compressor
 -}
 
-module Compressor (
-    changedCluster,
-    assignToNewClusters, 
-    runIteration, 
-    hasConverged,
-    fillEmptyClusters
+module Compressor (changedCluster, assignToNewClusters, runIteration, hasConverged, fillEmptyClusters
 ) where
 
 import ImageParser (distance)
@@ -26,12 +21,10 @@ closestCluster clusters color =
     Just $ minimumBy (\c1 c2 -> compare (distance (cColor c1) color)
                                          (distance (cColor c2) color)) clusters
 
--- Fonction existante
 addPixelToCluster :: Cluster -> Pixel -> Cluster
 addPixelToCluster (Cluster color pixels) pixel =
     Cluster color (pixel : pixels)
 
--- Fonction existante
 assignPixelToCluster :: Clusters -> Pixel -> Clusters
 assignPixelToCluster currentClusters pixel =
     case closestCluster (filter (\c -> cColor c /= Color 0 0 0)
@@ -42,7 +35,6 @@ assignPixelToCluster currentClusters pixel =
                        then addPixelToCluster c pixel
                        else c) currentClusters
 
--- Fonction existante
 computeAverageColor :: [Pixel] -> Color
 computeAverageColor [] = Color 0 0 0
 computeAverageColor pxs =
@@ -52,7 +44,6 @@ computeAverageColor pxs =
              (round (fromIntegral (sum gs) / len))
              (round (fromIntegral (sum bs) / len))
 
--- Fonction existante
 changedCluster :: Clusters -> Clusters
 changedCluster = map updateCluster
     where
@@ -60,8 +51,6 @@ changedCluster = map updateCluster
         updateCluster (Cluster _ pixels) =
             let avgColor = computeAverageColor pixels
             in Cluster avgColor pixels
-
--- Fonction existante
 
 assignToNewClusters :: Clusters -> Pixels -> Clusters
 assignToNewClusters oldClusters pixels =
