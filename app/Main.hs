@@ -38,13 +38,13 @@ handleClusterCreation n seed argStruct =
         Right initialClusters ->
             case limit argStruct of
                 Just l -> do
-                    finalClusters <- iterateToConvergence initialClusters l
+                    let finalClusters = iterateToConvergence initialClusters l
                     displayCluster finalClusters
                 Nothing -> displayCluster initialClusters
 
-iterateToConvergence :: Clusters -> Double -> IO Clusters
+iterateToConvergence :: Clusters -> Double -> Clusters
 iterateToConvergence clusters convergenceLimit =
     let newClusters = runIteration clusters
     in if hasConverged clusters newClusters convergenceLimit
-        then return newClusters
+        then newClusters
         else iterateToConvergence newClusters convergenceLimit
