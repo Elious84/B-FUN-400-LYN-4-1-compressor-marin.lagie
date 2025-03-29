@@ -19,11 +19,11 @@ parseColor s =
     let trimmed = filter (\c -> c /= '(' && c /= ')') s
         parts = words $ map (\c -> if c == ',' then ' ' else c) trimmed
     in case parts of
-        (r:g:b:_) -> case (readMaybe r :: Maybe Int,
-                           readMaybe g :: Maybe Int,
-                           readMaybe b :: Maybe Int) of
-                        (Just r', Just g', Just b') -> Just (Color r' g' b')
-                        _ -> Nothing
+        (red:green:blue:_) -> case (readMaybe red :: Maybe Int,
+                readMaybe green :: Maybe Int,
+                readMaybe blue :: Maybe Int) of
+            (Just r', Just g', Just b') -> Just (Color r' g' b')
+            _ -> Nothing
         _ -> Nothing
 
 parsePosition :: String -> Maybe (Int, Int)
@@ -40,9 +40,9 @@ parsePosition s =
 parsePixel :: String -> Maybe Pixel
 parsePixel line =
     let parts = words line
-    in if length parts >= 2
-        then Pixel <$> parseColor (parts !! 1) <*> parsePosition (parts !! 0)
-        else Nothing
+    in case parts of
+        (pos:color:_) -> Pixel <$> parseColor color <*> parsePosition pos
+        _ -> Nothing
 
 
 parsePixelsFromContent :: String -> [Pixel]

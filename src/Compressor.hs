@@ -12,9 +12,7 @@ import ImageParser (distance)
 import Lib (Clusters, Cluster(..), Pixels, Pixel(..), Color(..))
 import Data.List (minimumBy, partition)
 import System.Random (Random(randomR), mkStdGen, StdGen)
-import Data.Maybe (fromMaybe)
 
--- Fonction existante
 closestCluster :: Clusters -> Color -> Maybe Cluster
 closestCluster [] _ = Nothing
 closestCluster clusters color =
@@ -58,16 +56,12 @@ assignToNewClusters oldClusters pixels =
         emptyNewClusters = map (\c -> Cluster c []) newClusterColors
     in foldl assignPixelToCluster emptyNewClusters pixels
 
--- Fonction pour remplir les clusters vides
-
 fillEmptyClusters :: Clusters -> Pixels -> Clusters
 fillEmptyClusters clusters pixels =
     let (nonEmptyClusters, emptyClusters) =
             partition (not . null . cPixels) clusters
     in distributePixels nonEmptyClusters emptyClusters pixels 0
 
-
--- Fonction auxiliaire pour répartir les pixels
 
 distributePixels :: Clusters -> Clusters -> Pixels -> Int -> Clusters
 distributePixels nonEmpty [] _ _ = nonEmpty
@@ -87,8 +81,8 @@ pickPixel clusters seed =
 
 extractPixel :: Clusters -> Clusters -> Int -> (Pixel, Clusters, Int)
 extractPixel clusters nonEmpty seed =
-    let (cluster, gen1) = randomChoice nonEmpty seed
-        (pixel, gen2) = randomChoice (cPixels cluster) (seed + 1)
+    let (cluster, _) = randomChoice nonEmpty seed
+        (pixel, _) = randomChoice (cPixels cluster) (seed + 1)
         updatedClusters = removePixel clusters cluster pixel
     in (pixel, updatedClusters, seed + 2)
 
@@ -105,7 +99,9 @@ randomChoice :: [a] -> Int -> (a, StdGen)
 randomChoice list seed =
     let gen = mkStdGen seed
         (idx, _) = randomR (0, length list - 1) gen
-    in (list !! idx, gen)
+    in case splitAt idx list of
+        (_, x:_) -> (x, gen)
+        _        -> error "randomChoice: Index out of bounds"
 
 runIteration :: Clusters -> Clusters
 runIteration clusters =
